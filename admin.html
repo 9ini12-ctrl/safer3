@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a84ff"/>
+  <title>UTQ | السفراء</title>
+  <link rel="stylesheet" href="assets/app.css"/>
+</head>
+<body class="safe">
+
+<div class="topbar">
+  <div class="row" style="justify-content:space-between">
+    <div class="row">
+      <a class="backbtn" href="index.html" title="خروج">⟵</a>
+      <div>
+        <div class="title">صفحة الإدارة</div>
+        <div class="tag">لوحة متابعة + إدارة الرسالة + الرموز</div>
+      </div>
+    </div>
+    <span class="pill" id="datePill">—</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="stack">
+
+    <div class="card">
+      <h2>ملخص اليوم</h2>
+      <div class="list" id="insights"></div>
+    </div>
+
+    <div class="card">
+      <h2>قائمة الأعلى تحصيلًا (فروع - سفراء)</h2>
+      <div class="list" id="topAmount"></div>
+    </div>
+
+    <div class="card">
+      <h2>قائمة الأعلى صناديق (فروع - سفراء)</h2>
+      <div class="list" id="topBoxes"></div>
+    </div>
+
+    <div class="card">
+      <h2>إدارة رسالة النشر</h2>
+      <label class="tag">رابط الصورة</label>
+      <input id="imgUrl" placeholder="https://..." inputmode="url"/>
+      <div style="height:10px"></div>
+      <label class="tag">النص (متغيرات: #كود-الإحالة ، #رقم-البوابة)</label>
+      <textarea id="txtTpl"></textarea>
+      <div style="height:10px"></div>
+      <button class="btn" id="savePublish">حفظ</button>
+      <div style="height:10px"></div>
+      <div class="notice">هذه الرسالة ستظهر للسفراء في صفحة السفير، وزر المشاركة يستخدم Web Share API عند توفرها.</div>
+    </div>
+
+    <div class="card">
+      <h2>إدارة الرموز (Access Codes)</h2>
+      <div class="notice">بدون قاعدة بيانات: الرموز محفوظة في نفس المتصفح. للمشاركة بين الأجهزة استخدم تصدير/استيراد JSON من صفحة إدارة البيانات.</div>
+      <div class="hr"></div>
+
+      <div class="grid2">
+        <div>
+          <label class="tag">نوع الرمز</label>
+          <select id="roleSel">
+            <option value="ambassador">سفير</option>
+            <option value="branch">فرع</option>
+            <option value="admin">إدارة</option>
+          </select>
+        </div>
+        <div>
+          <label class="tag">الهدف</label>
+          <select id="targetSel"></select>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+      <button class="btn secondary" id="genCode">توليد رمز عشوائي</button>
+      <div style="height:10px"></div>
+      <div class="item">
+        <div class="left">
+          <div><b>الرمز المقترح</b></div>
+          <div class="tag">انسخه وارسله للمستفيد</div>
+        </div>
+        <div class="right">
+          <div class="mono" id="newCode">—</div>
+          <button class="btn secondary" id="copyCode" style="padding:10px 12px;border-radius:14px">نسخ</button>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+      <button class="btn" id="addCode">إضافة الرمز</button>
+      <div class="hr"></div>
+      <div class="list" id="codesList"></div>
+    </div>
+
+    <div class="card">
+      <h2>إعداد الأهداف</h2>
+      <div class="grid2">
+        <div>
+          <label class="tag">هدف السفير اليوم (صناديق)</label>
+          <input id="gAmbBoxes" inputmode="numeric"/>
+        </div>
+        <div>
+          <label class="tag">هدف السفير اليوم (مبلغ)</label>
+          <input id="gAmbAmt" inputmode="numeric"/>
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="grid2">
+        <div>
+          <label class="tag">هدف الفرع اليوم (صناديق)</label>
+          <input id="gBrBoxes" inputmode="numeric"/>
+        </div>
+        <div>
+          <label class="tag">هدف الفرع اليوم (مبلغ)</label>
+          <input id="gBrAmt" inputmode="numeric"/>
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <button class="btn" id="saveGoals">حفظ الأهداف</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  <div class="row">
+    <a class="btn secondary" href="data.html">إدارة البيانات</a>
+    <a class="btn secondary" href="ambassador.html">السفير</a>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(async ()=>{
+  const sess = UTQ.requireRole(["admin"]);
+  if(!UTQ.getAdminKey()){
+    const k = prompt("أدخل مفتاح الإدارة (UTQ_ADMIN_KEY في Netlify)");
+    if(k) UTQ.setAdminKey(k.trim());
+  }
+
+  const store = await UTQ.loadStoreAsync();
+  document.getElementById("datePill").textContent = UTQ.todayISO();
+
+  // insights
+  const t = UTQ.todayISO();
+  const y = (()=>{ const d=new Date(); d.setDate(d.getDate()-1); return UTQ.todayISO(d); })();
+
+  const insights = [];
+  for(const br of store.branches){
+    const st = UTQ.computeBranchStats(store, br.id);
+    const diff = st.amountToday - st.amountYesterday;
+    if(diff !== 0){
+      insights.push(`${br.name} زاد بمبلغ ${UTQ.fmtSAR(diff)} عن أمس`);
+    }
+    if(st.boxesToday){
+      insights.push(`${br.name} فتح ${st.boxesToday} صندوق اليوم`);
+    }
+  }
+
+  // streak highlights
+  const streaks = store.ambassadors.map(a=>{
+    const stats = UTQ.computeAmbassadorStats(store, a.id);
+    return {name:a.name, streak: stats.streak, boxesToday: stats.boxesCountToday};
+  }).sort((a,b)=>b.streak-a.streak);
+  const topStreak = streaks.find(s=>s.streak>=3);
+  if(topStreak) insights.push(`${topStreak.name} 🔥 ${topStreak.streak} أيام متتالية بفتح الصناديق السهمية`);
+  const topBoxes = streaks.sort((a,b)=>b.boxesToday-a.boxesToday)[0];
+  if(topBoxes && topBoxes.boxesToday) insights.push(`${topBoxes.name} فتح ${topBoxes.boxesToday} 🔥 صندوق سهمي فعال اليوم`);
+
+  const insEl = document.getElementById("insights");
+  insEl.innerHTML = insights.length ? insights.slice(0,10).map(s=>`
+    <div class="item"><div class="left"><div><b>${s}</b></div></div><div class="right"><span class="chev">›</span></div></div>
+  `).join("") : '<div class="notice">لا توجد ملاحظات اليوم.</div>';
+
+  // top amount (branches + ambassadors)
+  const branchAmt = store.branches.map(b=>{
+    const st = UTQ.computeBranchStats(store, b.id);
+    return {type:"فرع", name:b.name, value: st.amountToday};
+  }).sort((a,b)=>b.value-a.value);
+
+  const ambAmt = store.ambassadors.map(a=>{
+    const st = UTQ.computeAmbassadorStats(store, a.id);
+    return {type:"سفير", name:a.name, value: st.amountToday};
+  }).sort((a,b)=>b.value-a.value);
+
+  const topAmount = [...branchAmt.slice(0,5), ...ambAmt.slice(0,5)]
+    .sort((a,b)=>b.value-a.value).slice(0,10);
+
+  document.getElementById("topAmount").innerHTML = topAmount.map((x,i)=>`
+    <div class="item">
+      <div class="left">
+        <div><b>${i+1}. ${x.name}</b></div>
+        <div class="tag">${x.type}</div>
+      </div>
+      <div class="right">
+        <div class="v" style="font-size:16px">${UTQ.fmtSAR(x.value)}</div>
+      </div>
+    </div>
+  `).join("") || '<div class="notice">لا توجد بيانات.</div>';
+
+  // top boxes (branches + ambassadors)
+  const branchBoxes = store.branches.map(b=>{
+    const st = UTQ.computeBranchStats(store, b.id);
+    return {type:"فرع", name:b.name, value: st.boxesToday};
+  }).sort((a,b)=>b.value-a.value);
+
+  const ambBoxes = store.ambassadors.map(a=>{
+    const st = UTQ.computeAmbassadorStats(store, a.id);
+    return {type:"سفير", name:a.name, value: st.boxesCountToday};
+  }).sort((a,b)=>b.value-a.value);
+
+  const topBoxesMix = [...branchBoxes.slice(0,5), ...ambBoxes.slice(0,5)]
+    .sort((a,b)=>b.value-a.value).slice(0,10);
+
+  document.getElementById("topBoxes").innerHTML = topBoxesMix.map((x,i)=>`
+    <div class="item">
+      <div class="left">
+        <div><b>${i+1}. ${x.name}</b></div>
+        <div class="tag">${x.type}</div>
+      </div>
+      <div class="right">
+        <div class="v" style="font-size:16px">${x.value}</div>
+      </div>
+    </div>
+  `).join("") || '<div class="notice">لا توجد بيانات.</div>';
+
+  // publish
+  document.getElementById("imgUrl").value = store.publish?.imageUrl || "";
+  document.getElementById("txtTpl").value = store.publish?.textTemplate || "";
+  document.getElementById("savePublish").addEventListener("click", async ()=>{
+    store.publish = {
+      imageUrl: document.getElementById("imgUrl").value.trim(),
+      textTemplate: document.getElementById("txtTpl").value
+    };
+    await UTQ.saveStoreAsync(store);
+    alert("تم الحفظ ✅");
+  });
+
+  // goals
+  document.getElementById("gAmbBoxes").value = store.goals.ambassador_daily_boxes ?? 3;
+  document.getElementById("gAmbAmt").value = store.goals.ambassador_daily_amount ?? 2000;
+  document.getElementById("gBrBoxes").value = store.goals.branch_daily_boxes ?? 33;
+  document.getElementById("gBrAmt").value = store.goals.branch_daily_amount ?? 30000;
+  document.getElementById("saveGoals").addEventListener("click", async ()=>{
+    store.goals.ambassador_daily_boxes = Number(document.getElementById("gAmbBoxes").value||0);
+    store.goals.ambassador_daily_amount = Number(document.getElementById("gAmbAmt").value||0);
+    store.goals.branch_daily_boxes = Number(document.getElementById("gBrBoxes").value||0);
+    store.goals.branch_daily_amount = Number(document.getElementById("gBrAmt").value||0);
+    await UTQ.saveStoreAsync(store);
+    alert("تم حفظ الأهداف ✅");
+  });
+
+  // access codes UI
+  const roleSel = document.getElementById("roleSel");
+  const targetSel = document.getElementById("targetSel");
+  const newCodeEl = document.getElementById("newCode");
+  let generated = "";
+
+  function fillTargets(){
+    const role = roleSel.value;
+    let opts = [];
+    if(role==="admin"){
+      opts = [{id:"admin", label:"الإدارة"}];
+    }else if(role==="branch"){
+      opts = store.branches.map(b=>({id:b.id, label:b.name}));
+    }else{
+      opts = store.ambassadors.map(a=>({id:a.id, label:a.name}));
+    }
+    targetSel.innerHTML = opts.map(o=>`<option value="${o.id}">${o.label}</option>`).join("");
+  }
+  roleSel.addEventListener("change", fillTargets);
+  fillTargets();
+
+  document.getElementById("genCode").addEventListener("click", async ()=>{
+    const role = roleSel.value;
+    const prefix = role==="admin" ? "ADMIN" : (role==="branch" ? "BR" : "AMB");
+    generated = UTQ.generateAccessCode(prefix);
+    newCodeEl.textContent = generated;
+  });
+
+  document.getElementById("copyCode").addEventListener("click", async ()=>{
+    const t = newCodeEl.textContent.trim();
+    if(!t || t==="—") return;
+    navigator.clipboard.writeText(t).then(()=>alert("تم النسخ ✅"));
+  });
+
+  function renderCodes(){
+    const list = document.getElementById("codesList");
+    const codes = store.accessCodes || [];
+    if(!codes.length){
+      list.innerHTML = '<div class="notice">لا توجد رموز.</div>';
+      return;
+    }
+    list.innerHTML = codes.map((c,idx)=>`
+      <div class="item">
+        <div class="left">
+          <div><b class="mono">${c.code}</b></div>
+          <div class="tag">${c.role} — ${c.label||c.target_id}</div>
+        </div>
+        <div class="right">
+          <button class="btn secondary" data-del="${idx}" style="padding:10px 12px;border-radius:14px">حذف</button>
+        </div>
+      </div>
+    `).join("");
+
+    list.querySelectorAll("[data-del]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        const i = Number(btn.getAttribute("data-del"));
+        if(confirm("حذف الرمز؟")){
+          store.accessCodes.splice(i,1);
+          await UTQ.saveStoreAsync(store);
+          renderCodes();
+        }
+      });
+    });
+  }
+  renderCodes();
+
+  document.getElementById("addCode").addEventListener("click", async ()=>{
+    const role = roleSel.value;
+    const target_id = targetSel.value;
+    const label = targetSel.options[targetSel.selectedIndex]?.textContent || "";
+    const code = (newCodeEl.textContent||"").trim();
+    if(!code || code==="—") return alert("ولّد رمز أولاً");
+    if(store.accessCodes.some(x=>x.code.toUpperCase()===code.toUpperCase())) return alert("الرمز موجود مسبقًا");
+    store.accessCodes.push({code, role, target_id, label});
+    await UTQ.saveStoreAsync(store);
+    generated = "";
+    newCodeEl.textContent = "—";
+    renderCodes();
+    alert("تمت الإضافة ✅");
+  });
+})();
+</script>
+
+</body>
+</html>

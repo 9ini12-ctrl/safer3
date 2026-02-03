@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a84ff"/>
+  <title>UTQ | السفراء</title>
+  <link rel="stylesheet" href="assets/app.css"/>
+</head>
+<body class="safe">
+
+<div class="topbar">
+  <div class="row" style="justify-content:space-between">
+    <div class="row">
+      <a class="backbtn" href="admin.html" title="رجوع">⟵</a>
+      <div>
+        <div class="title">صفحة إدارة البيانات</div>
+        <div class="tag">رفع CSV + إدارة الكوبونات + تصدير/استيراد</div>
+      </div>
+    </div>
+    <span class="pill" id="datePill">—</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="stack">
+
+    <div class="card">
+      <h2>رفع مفصل التبرعات (CSV)</h2>
+      <div class="notice">
+        الأعمدة المدعومة: <span class="mono">مبلغ التبرع, تاريخ التبرع, كود الإحالة</span>
+        أو بالإنجليزية: <span class="mono">amount, date, referral</span>
+      </div>
+      <div style="height:10px"></div>
+      <input type="file" id="donFile" accept=".csv,text/csv"/>
+      <div style="height:10px"></div>
+      <button class="btn" id="donImport">استيراد التبرعات</button>
+    </div>
+
+    <div class="card">
+      <h2>رفع قائمة الصناديق (CSV)</h2>
+      <div class="notice">
+        الأعمدة المدعومة: <span class="mono">مبلغ الصندوق, هدف الصندوق, رقم جوال المنشئ, تاريخ الانشاء</span>
+        أو بالإنجليزية: <span class="mono">amount, goal, phone, date</span>
+      </div>
+      <div style="height:10px"></div>
+      <input type="file" id="boxFile" accept=".csv,text/csv"/>
+      <div style="height:10px"></div>
+      <button class="btn" id="boxImport">استيراد الصناديق</button>
+    </div>
+
+    <div class="card">
+      <h2>السفراء (CSV)</h2>
+      <div class="notice">
+        الأعمدة المدعومة: <span class="mono">اسم السفير, رقم الجوال, كود الإحالة, الفرع</span>
+        أو بالإنجليزية: <span class="mono">name, phone, referral, branch</span>
+      </div>
+      <div style="height:10px"></div>
+      <input type="file" id="ambFile" accept=".csv,text/csv"/>
+      <div style="height:10px"></div>
+      <button class="btn" id="ambImport">استيراد السفراء</button>
+    </div>
+
+    <div class="card">
+      <h2>الكوبونات (CSV)</h2>
+      <div class="notice">
+        الأعمدة المدعومة: <span class="mono">الكوبون, الشركة, مخفي/ظاهر</span>
+        أو بالإنجليزية: <span class="mono">code, company, status</span>
+      </div>
+      <div style="height:10px"></div>
+      <input type="file" id="copFile" accept=".csv,text/csv"/>
+      <div style="height:10px"></div>
+      <button class="btn" id="copImport">استيراد الكوبونات</button>
+
+      <div class="hr"></div>
+      <div class="list" id="couponsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>تصدير / استيراد (JSON)</h2>
+      <div class="notice">
+        استخدم هذا الخيار للمزامنة بين أجهزة مختلفة (لأنه لا توجد قاعدة بيانات).
+      </div>
+      <div style="height:10px"></div>
+      <button class="btn secondary" id="exportBtn">تصدير JSON</button>
+      <div style="height:10px"></div>
+      <input type="file" id="jsonFile" accept=".json,application/json"/>
+      <div style="height:10px"></div>
+      <button class="btn" id="importBtn">استيراد JSON</button>
+    </div>
+
+    <div class="card">
+      <h2>ملاحظات عامة</h2>
+      <div class="notice">
+        ملاحظة: تحديث البيانات يكون فوريًا بعد رفعها من هذه الصفحة.<br/>
+        إذا رفعت سفراء جدد يفضّل بعدها توليد رموز دخول لهم من صفحة الإدارة.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(async ()=>{
+  const sess = UTQ.requireRole(["admin"]);
+  if(!UTQ.getAdminKey()){
+    const k = prompt("أدخل مفتاح الإدارة (UTQ_ADMIN_KEY في Netlify)");
+    if(k) UTQ.setAdminKey(k.trim());
+  }
+
+  const store = await UTQ.loadStoreAsync();
+  document.getElementById("datePill").textContent = UTQ.todayISO();
+
+  function readFileAsText(file){
+    return new Promise((resolve,reject)=>{
+      const fr = new FileReader();
+      fr.onload = ()=>resolve(fr.result);
+      fr.onerror = reject;
+      fr.readAsText(file, "utf-8");
+    });
+  }
+
+  // donations
+  document.getElementById("donImport").addEventListener("click", async ()=>{
+    const f = document.getElementById("donFile").files[0];
+    if(!f) return alert("اختر ملف CSV");
+    const text = await readFileAsText(f);
+    const rows = UTQ.parseCSV(text).map(UTQ.mapDonationRow).filter(r=>r.date && r.referral);
+    store.donations = rows;
+    await UTQ.saveStoreAsync(store);
+    alert("تم استيراد التبرعات ✅ ("+rows.length+")");
+  });
+
+  // boxes
+  document.getElementById("boxImport").addEventListener("click", async ()=>{
+    const f = document.getElementById("boxFile").files[0];
+    if(!f) return alert("اختر ملف CSV");
+    const text = await readFileAsText(f);
+    const rows = UTQ.parseCSV(text).map(UTQ.mapBoxRow).filter(r=>r.date && r.phone);
+    store.boxes = rows;
+    await UTQ.saveStoreAsync(store);
+    alert("تم استيراد الصناديق ✅ ("+rows.length+")");
+  });
+
+  // ambassadors
+  document.getElementById("ambImport").addEventListener("click", async ()=>{
+    const f = document.getElementById("ambFile").files[0];
+    if(!f) return alert("اختر ملف CSV");
+    const text = await readFileAsText(f);
+    const raw = UTQ.parseCSV(text).map(UTQ.mapAmbRow).filter(r=>r.phone && r.referral);
+    // map to ids
+    store.ambassadors = raw.map((r,idx)=>({
+      id:"A"+String(idx+1).padStart(3,"0"),
+      name:r.name||("سفير "+(idx+1)),
+      phone:r.phone,
+      referral:r.referral,
+      branch_name:r.branch_name
+    }));
+    UTQ.normalizeBranchesFromAmbassadors(store);
+    await UTQ.saveStoreAsync(store);
+    alert("تم استيراد السفراء ✅ ("+store.ambassadors.length+")");
+  });
+
+  // coupons
+  function renderCoupons(){
+    const list = document.getElementById("couponsList");
+    const cs = store.coupons || [];
+    if(!cs.length){
+      list.innerHTML = '<div class="notice">لا توجد كوبونات.</div>';
+      return;
+    }
+    list.innerHTML = cs.map(c=>`
+      <div class="item">
+        <div class="left">
+          <div><b class="mono">${c.code}</b></div>
+          <div class="tag">${c.company||"—"} — ${c.status}${c.assigned_to?(" — محجوز لـ "+(store.ambassadors.find(a=>a.id===c.assigned_to)?.name||c.assigned_to)):""}</div>
+        </div>
+        <div class="right">
+          <span class="badge ${c.status==="visible"?"good":""}">${c.status==="visible"?"ظاهر":"مخفي"}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+  renderCoupons();
+
+  document.getElementById("copImport").addEventListener("click", async ()=>{
+    const f = document.getElementById("copFile").files[0];
+    if(!f) return alert("اختر ملف CSV");
+    const text = await readFileAsText(f);
+    const rows = UTQ.parseCSV(text);
+    store.coupons = rows.map((r,idx)=>UTQ.mapCouponRow(r,idx));
+    // reset assignments on import
+    store.coupons.forEach(c=>{ c.assigned_to = null; if(!c.status) c.status="hidden"; });
+    await UTQ.saveStoreAsync(store);
+    renderCoupons();
+    alert("تم استيراد الكوبونات ✅ ("+store.coupons.length+")");
+  });
+
+  // export / import JSON
+  document.getElementById("exportBtn").addEventListener("click", async ()=>{
+    const blob = new Blob([JSON.stringify(store,null,2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "utq-data.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("importBtn").addEventListener("click", async ()=>{
+    const f = document.getElementById("jsonFile").files[0];
+    if(!f) return alert("اختر ملف JSON");
+    const text = await readFileAsText(f);
+    try{
+      const obj = JSON.parse(text);
+      localStorage.setItem("utq_data_v1", JSON.stringify(obj));
+      alert("تم الاستيراد ✅");
+      location.reload();
+    }catch(e){
+      alert("ملف JSON غير صالح");
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

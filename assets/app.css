@@ -1,0 +1,169 @@
+/* Apple-ish mobile UI (no external deps) */
+:root{
+  --bg:#f2f2f7;
+  --card:#ffffff;
+  --text:#1c1c1e;
+  --muted:#6b7280;
+  --hair:#e5e7eb;
+  --accent:#0a84ff;
+  --good:#34c759;
+  --warn:#ff9f0a;
+  --bad:#ff3b30;
+  --shadow: 0 10px 30px rgba(0,0,0,.08);
+  --radius: 18px;
+  --radius2: 24px;
+  --blur: blur(18px);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#000000;
+    --card:#1c1c1e;
+    --text:#f5f5f7;
+    --muted:#a1a1aa;
+    --hair:#2c2c2e;
+    --accent:#0a84ff;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--sans);
+  background: radial-gradient(1200px 600px at 50% -10%, rgba(10,132,255,.16), transparent 60%),
+              radial-gradient(800px 500px at 90% 20%, rgba(52,199,89,.10), transparent 55%),
+              radial-gradient(900px 600px at 10% 70%, rgba(255,159,10,.10), transparent 55%),
+              var(--bg);
+  color:var(--text);
+}
+
+a{color:inherit;text-decoration:none}
+.container{max-width:520px;margin:0 auto;padding:18px 16px 28px}
+.safe{padding-bottom:env(safe-area-inset-bottom)}
+.topbar{
+  position:sticky;top:0;z-index:10;
+  padding:14px 16px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: var(--blur);
+  border-bottom:1px solid color-mix(in srgb, var(--hair) 70%, transparent);
+}
+.topbar .row{display:flex;align-items:center;gap:10px}
+.backbtn{
+  width:38px;height:38px;border-radius:12px;
+  display:grid;place-items:center;
+  border:1px solid color-mix(in srgb, var(--hair) 80%, transparent);
+  background: color-mix(in srgb, var(--card) 74%, transparent);
+}
+.title{font-weight:700;font-size:16px;letter-spacing:.2px}
+.pill{
+  padding:6px 10px;border-radius:999px;
+  font-size:12px;color:var(--muted);
+  border:1px solid color-mix(in srgb, var(--hair) 80%, transparent);
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+}
+.card{
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border:1px solid color-mix(in srgb, var(--hair) 82%, transparent);
+  border-radius: var(--radius2);
+  box-shadow: var(--shadow);
+  padding:16px;
+}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px;align-items:stretch}
+.row > *{flex:1}
+h1{margin:10px 0 6px;font-size:26px;letter-spacing:-.4px}
+h2{margin:0 0 8px;font-size:16px}
+small, .muted{color:var(--muted)}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .v{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.kpi .l{font-size:12px;color:var(--muted)}
+
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:12px 14px;border-radius:16px;
+  border:1px solid color-mix(in srgb, var(--hair) 80%, transparent);
+  background: var(--accent);
+  color:white;font-weight:700;
+  user-select:none;
+}
+.btn.secondary{
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  color:var(--text);
+}
+.btn.ghost{
+  background: transparent;
+  color:var(--text);
+}
+.btn.danger{background:var(--bad)}
+.btn:active{transform:translateY(1px);filter:saturate(.95)}
+input, textarea, select{
+  width:100%;
+  padding:12px 14px;
+  border-radius:14px;
+  border:1px solid color-mix(in srgb, var(--hair) 80%, transparent);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color:var(--text);
+  outline:none;
+}
+textarea{min-height:92px;resize:vertical}
+
+.hr{height:1px;background:color-mix(in srgb, var(--hair) 80%, transparent);margin:10px 0}
+.progress{
+  height:10px;border-radius:999px;
+  background: color-mix(in srgb, var(--hair) 60%, transparent);
+  overflow:hidden;
+}
+.progress > div{
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 90%, white 10%), var(--good));
+}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 10px;border-radius:999px;
+  font-size:12px;font-weight:700;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border:1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.badge.good{background: color-mix(in srgb, var(--good) 18%, transparent); border-color: color-mix(in srgb, var(--good) 28%, transparent);}
+.badge.warn{background: color-mix(in srgb, var(--warn) 18%, transparent); border-color: color-mix(in srgb, var(--warn) 28%, transparent);}
+.badge.bad{background: color-mix(in srgb, var(--bad) 18%, transparent); border-color: color-mix(in srgb, var(--bad) 28%, transparent);}
+.mono{font-family:var(--mono)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{
+  padding:12px 12px;border-radius:16px;
+  border:1px solid color-mix(in srgb, var(--hair) 80%, transparent);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.item .left{display:flex;flex-direction:column;gap:2px}
+.item .right{display:flex;align-items:center;gap:8px}
+.tag{font-size:12px;color:var(--muted)}
+.chev{opacity:.55}
+.footer{
+  position:sticky;bottom:0;z-index:9;
+  padding:12px 16px env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: var(--blur);
+  border-top:1px solid color-mix(in srgb, var(--hair) 70%, transparent);
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notice{
+  padding:12px 14px;border-radius:18px;
+  border:1px dashed color-mix(in srgb, var(--hair) 80%, transparent);
+  color:var(--muted);
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  font-size:13px;line-height:1.35;
+}
+.imgbox{
+  border-radius:18px; overflow:hidden;
+  border:1px solid color-mix(in srgb, var(--hair) 80%, transparent);
+  background: color-mix(in srgb, var(--hair) 18%, transparent);
+}
+.imgbox img{display:block;width:100%;height:auto}
+.hidden{display:none !important}

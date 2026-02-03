@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a84ff"/>
+  <title>UTQ | السفراء</title>
+  <link rel="stylesheet" href="assets/app.css"/>
+</head>
+<body class="safe">
+
+<div class="topbar">
+  <div class="row" style="justify-content:space-between">
+    <div class="row">
+      <a class="backbtn" href="index.html" title="خروج">⟵</a>
+      <div>
+        <div class="title">صفحة السفير</div>
+        <div class="tag" id="sub">—</div>
+      </div>
+    </div>
+    <span class="pill" id="datePill">—</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="stack">
+
+    <div class="card">
+      <div class="row" style="align-items:flex-start">
+        <div style="flex:1">
+          <div class="badge good">اهلا بك صاحب الأثر</div>
+          <h1 id="ambName"># اسم السفير</h1>
+          <div class="muted" id="ambMeta">—</div>
+        </div>
+        <div class="pill mono" id="refCode">—</div>
+      </div>
+
+      <div class="hr"></div>
+
+      <h2>شارك هذه الرسالة عبر الحالة</h2>
+      <div class="imgbox" id="shareImgBox"><img id="shareImg" alt="صورة الرسالة"/></div>
+      <div style="height:10px"></div>
+      <textarea id="shareText" readonly></textarea>
+      <div style="height:10px"></div>
+      <button class="btn" id="shareBtn">مشاركة</button>
+    </div>
+
+    <div class="card">
+      <h2>بادر بإنشاء 3 صناديق سهمية</h2>
+      <div class="notice">هذا زر توجيه فقط. اربطه برابط إنشاء الفرص/الصناديق في منصتكم.</div>
+      <div style="height:10px"></div>
+      <a class="btn" id="createBtn" href="#" target="_blank" rel="noopener">زر الإنشاء</a>
+    </div>
+
+    <div class="card">
+      <h2>مستهدف اليوم الخاص بك</h2>
+      <div class="grid2">
+        <div class="kpi">
+          <div class="l">المبلغ اليوم</div>
+          <div class="v" id="amtToday">0 ﷼</div>
+          <small class="muted" id="amtGoal">—</small>
+        </div>
+        <div class="kpi">
+          <div class="l">الصناديق اليوم</div>
+          <div class="v" id="boxesToday">0</div>
+          <small class="muted" id="boxGoal">—</small>
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="progress"><div id="progAmb"></div></div>
+      <div style="height:10px"></div>
+      <div class="muted" id="progAmbText">—</div>
+    </div>
+
+    <div class="card">
+      <h2>مستهدف الفرع الخاص لليوم</h2>
+      <div class="grid2">
+        <div class="kpi">
+          <div class="l">مبلغ الفرع اليوم</div>
+          <div class="v" id="brAmtToday">0 ﷼</div>
+          <small class="muted" id="brAmtGoal">—</small>
+        </div>
+        <div class="kpi">
+          <div class="l">صناديق الفرع اليوم</div>
+          <div class="v" id="brBoxesToday">0</div>
+          <small class="muted" id="brBoxGoal">—</small>
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="progress"><div id="progBr"></div></div>
+      <div style="height:10px"></div>
+      <div class="muted" id="progBrText">—</div>
+    </div>
+
+    <div class="card" id="couponCard">
+      <h2>الكوبون</h2>
+      <div class="muted" id="couponHint">تبقى —٪ ويفتح الكوبون</div>
+      <div class="hr"></div>
+      <div class="row" style="align-items:center">
+        <div style="flex:1">
+          <div class="pill">🎁 مكافأتك</div>
+          <div class="v mono" id="couponCode" style="font-size:22px;margin-top:6px">*******</div>
+          <div class="muted" id="couponCompany">—</div>
+        </div>
+        <div class="badge" id="couponState">مخفي</div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="notice">عليك بالعافية 😋<br/>يظهر الكوبون بعد تحقيق الهدف ويؤخذ من قائمة الكوبونات ويتغير إلى "ظاهر" حتى لا يظهر لسفير آخر.</div>
+    </div>
+
+    <div class="card">
+      <h2>ترتيبك</h2>
+      <div class="list">
+        <div class="item">
+          <div class="left">
+            <div><b>ترتيبك بين السفراء</b></div>
+            <div class="tag">حافظ على مستوى تقدمك ♥️</div>
+          </div>
+          <div class="right">
+            <div class="v" id="rankAll" style="font-size:18px">—</div>
+            <div class="chev" id="rankAllDelta">—</div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="left">
+            <div><b>ترتيبك بين زملاءك</b></div>
+            <div class="tag">لا تنسى أثرك باق ✨</div>
+          </div>
+          <div class="right">
+            <div class="v" id="rankPeers" style="font-size:18px">—</div>
+            <div class="chev">👀</div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="left">
+            <div><b>ترتيب الفرع</b></div>
+            <div class="tag">الاستدامة في الطريق ✅</div>
+          </div>
+          <div class="right">
+            <div class="v" id="rankBranch" style="font-size:18px">—</div>
+            <div class="chev">🔥</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <b>ملاحظة مهمة:</b> بدون قاعدة بيانات لا يوجد “قفل مركزي” للكوبونات عبر أجهزة متعددة.
+      هذا الإصدار يمنع تكرار الكوبون <u>داخل نفس المتصفح</u>. للمزامنة بين الأجهزة استخدم تصدير/استيراد JSON من صفحة إدارة البيانات.
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  <div class="row">
+    <a class="btn secondary" href="branch.html">صفحة الفرع</a>
+    <button class="btn danger" id="logoutBtn">خروج</button>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(async ()=>{
+  const sess = UTQ.requireRole(["ambassador","admin","branch"]);
+  const store = await UTQ.loadStoreAsync();
+
+  // If user landed here as admin/branch, allow selecting target via session; else ambassador
+  let ambId = sess.role==="ambassador" ? sess.target_id : store.ambassadors[0]?.id;
+  if(sess.role!=="ambassador"){
+    // keep ambId if session holds one
+    ambId = sess.target_id && sess.target_id.startsWith("A") ? sess.target_id : ambId;
+  }
+
+  const stats = UTQ.computeAmbassadorStats(store, ambId);
+  if(!stats) { alert("لم يتم العثور على السفير"); window.location.href="index.html"; }
+  const amb = stats.amb;
+
+  document.getElementById("datePill").textContent = stats.t;
+  document.getElementById("sub").textContent = amb.branch_id ? "فرع: " + (store.branches.find(b=>b.id===amb.branch_id)?.name || amb.branch_id) : "";
+  document.getElementById("ambName").textContent = amb.name || "# اسم السفير";
+  document.getElementById("ambMeta").textContent = "جوال: " + (amb.phone||"—");
+  document.getElementById("refCode").textContent = "كود: " + (amb.referral||"—");
+
+  // publish
+  document.getElementById("shareImg").src = store.publish?.imageUrl || "";
+  const text = UTQ.buildPublishText(store, amb);
+  document.getElementById("shareText").value = text;
+
+  document.getElementById("shareBtn").addEventListener("click", ()=>{
+    UTQ.webShareOrCopy(text);
+  });
+
+  // create button (set your real URL)
+  document.getElementById("createBtn").href = "https://example.com/create?ref=" + encodeURIComponent(amb.referral||"");
+
+  // goals + progress
+  document.getElementById("amtToday").textContent = UTQ.fmtSAR(stats.amountToday);
+  document.getElementById("boxesToday").textContent = stats.boxesCountToday;
+  document.getElementById("amtGoal").textContent = "هدف المبلغ: " + UTQ.fmtSAR(store.goals.ambassador_daily_amount||0);
+  document.getElementById("boxGoal").textContent = "هدف الصناديق: " + (store.goals.ambassador_daily_boxes||0);
+
+  const p = UTQ.clamp01(stats.progress);
+  document.getElementById("progAmb").style.width = (p*100).toFixed(0) + "%";
+  document.getElementById("progAmbText").textContent = "نسبة إنجازك اليوم: " + (p*100).toFixed(0) + "%";
+
+  // branch progress
+  const brStats = UTQ.computeBranchStats(store, amb.branch_id);
+  document.getElementById("brAmtToday").textContent = UTQ.fmtSAR(brStats.amountToday);
+  document.getElementById("brBoxesToday").textContent = brStats.boxesToday;
+  document.getElementById("brAmtGoal").textContent = "هدف المبلغ: " + UTQ.fmtSAR(store.goals.branch_daily_amount||0);
+  document.getElementById("brBoxGoal").textContent = "هدف الصناديق: " + (store.goals.branch_daily_boxes||0);
+
+  const pb = UTQ.clamp01(Math.max(brStats.pAmt, brStats.pBoxes));
+  document.getElementById("progBr").style.width = (pb*100).toFixed(0) + "%";
+  document.getElementById("progBrText").textContent = "إنجاز الفرع اليوم: " + (pb*100).toFixed(0) + "%";
+
+  // coupon
+  const unlockLeft = Math.max(0, 1 - p);
+  document.getElementById("couponHint").textContent = "تبقى " + (unlockLeft*100).toFixed(0) + "٪ ويفتح الكوبون";
+  const {coupon} = await UTQ.assignCouponIfEligibleAsync(store, ambId, p);
+  if(coupon){
+    document.getElementById("couponCode").textContent = coupon.code || "******";
+    document.getElementById("couponCompany").textContent = coupon.company ? ("من: " + coupon.company) : "";
+    document.getElementById("couponState").textContent = "ظاهر";
+    document.getElementById("couponState").className = "badge good";
+  }else{
+    document.getElementById("couponCode").textContent = "*******";
+    document.getElementById("couponCompany").textContent = "—";
+    document.getElementById("couponState").textContent = "مخفي";
+    document.getElementById("couponState").className = "badge";
+  }
+
+  // ranks
+  document.getElementById("rankAll").textContent = (stats.rankAll||"—") + " 🔥";
+  document.getElementById("rankPeers").textContent = (stats.rankPeers||"—") + " 👀";
+  document.getElementById("rankBranch").textContent = (brStats.rank||"—") + " 🔥";
+
+  const d = stats.rankAllDelta || 0;
+  document.getElementById("rankAllDelta").textContent = d>0 ? ("↑ " + d) : (d<0 ? ("↓ " + Math.abs(d)) : "—");
+
+  document.getElementById("logoutBtn").addEventListener("click", ()=>{
+    UTQ.clearSession();
+    window.location.href="index.html";
+  });
+})();
+</script>
+
+</body>
+</html>

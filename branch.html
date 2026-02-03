@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a84ff"/>
+  <title>UTQ | السفراء</title>
+  <link rel="stylesheet" href="assets/app.css"/>
+</head>
+<body class="safe">
+
+<div class="topbar">
+  <div class="row" style="justify-content:space-between">
+    <div class="row">
+      <a class="backbtn" href="index.html" title="خروج">⟵</a>
+      <div>
+        <div class="title">صفحة الفرع</div>
+        <div class="tag" id="sub">—</div>
+      </div>
+    </div>
+    <span class="pill" id="datePill">—</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="stack">
+
+    <div class="card">
+      <h1 id="brName"># اسم الفرع</h1>
+      <div class="badge good">نحو استدامة ونمو ✅</div>
+    </div>
+
+    <div class="card">
+      <h2>بطاقة الفرع المختصرة</h2>
+      <div class="grid2">
+        <div class="kpi">
+          <div class="l">التكلفة الإجمالية السنوية</div>
+          <div class="v" id="annual">—</div>
+        </div>
+        <div class="kpi">
+          <div class="l">المغطى حاليًا</div>
+          <div class="v" id="covered">—</div>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="kpi">
+        <div class="l">المرحلة الأولى</div>
+        <div class="v" id="stageText">—</div>
+        <div class="progress"><div id="stageProg"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>هدف الفرع اليوم</h2>
+      <div class="grid2">
+        <div class="kpi">
+          <div class="l">إنشاء صناديق سهمية</div>
+          <div class="v" id="boxesToday">0</div>
+          <small class="muted" id="boxesGoal">—</small>
+        </div>
+        <div class="kpi">
+          <div class="l">تحقيق مبلغ</div>
+          <div class="v" id="amtToday">0 ﷼</div>
+          <small class="muted" id="amtGoal">—</small>
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="progress"><div id="goalProg"></div></div>
+      <div style="height:10px"></div>
+      <div class="muted" id="goalText">—</div>
+    </div>
+
+    <div class="card">
+      <h2>سفراء الفرع الأعلى تفاعلا</h2>
+      <div class="list" id="topAmbs"></div>
+    </div>
+
+    <div class="card">
+      <h2>ترتيب الفرع</h2>
+      <div class="item">
+        <div class="left">
+          <div><b>ترتيب الفرع</b></div>
+          <div class="tag">الاستدامة في الطريق ✅</div>
+        </div>
+        <div class="right">
+          <div class="v" id="rank" style="font-size:18px">—</div>
+          <div class="chev">🔥</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  <div class="row">
+    <a class="btn secondary" href="ambassador.html">صفحة السفير</a>
+    <a class="btn secondary" href="admin.html">الإدارة</a>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(async ()=>{
+  const sess = UTQ.requireRole(["branch","admin","ambassador"]);
+  const store = await UTQ.loadStoreAsync();
+
+  let branchId = (sess.role==="branch") ? sess.target_id : store.branches[0]?.id;
+  if(sess.role==="ambassador"){
+    const amb = store.ambassadors.find(a=>a.id===sess.target_id);
+    branchId = amb?.branch_id || branchId;
+  }
+
+  const st = UTQ.computeBranchStats(store, branchId);
+  if(!st){ alert("لم يتم العثور على الفرع"); window.location.href="index.html"; }
+
+  document.getElementById("datePill").textContent = st.t;
+  document.getElementById("brName").textContent = st.br.name || "# اسم الفرع";
+  document.getElementById("sub").textContent = "معرّف: " + st.br.id;
+
+  document.getElementById("annual").textContent = UTQ.fmtSAR(st.br.annual_cost||0);
+  document.getElementById("covered").textContent = UTQ.fmtSAR(st.br.covered||0);
+
+  const targetPct = Number(st.br.stage1_target_pct||0.65);
+  const currentPct = Number(st.br.stage1_current_pct||0);
+  document.getElementById("stageText").textContent = "تغطية " + Math.round(targetPct*100) + "٪ من التكلفة — المحقق حاليًا " + Math.round(currentPct*100) + "٪ ✅";
+  document.getElementById("stageProg").style.width = (UTQ.clamp01(currentPct/targetPct)*100).toFixed(0)+"%";
+
+  document.getElementById("boxesToday").textContent = st.boxesToday;
+  document.getElementById("amtToday").textContent = UTQ.fmtSAR(st.amountToday);
+  document.getElementById("boxesGoal").textContent = "الهدف: " + (store.goals.branch_daily_boxes||0);
+  document.getElementById("amtGoal").textContent = "الهدف: " + UTQ.fmtSAR(store.goals.branch_daily_amount||0);
+
+  const prog = UTQ.clamp01(Math.max(st.pAmt, st.pBoxes));
+  document.getElementById("goalProg").style.width = (prog*100).toFixed(0)+"%";
+  document.getElementById("goalText").textContent = "إنجاز اليوم: " + (prog*100).toFixed(0) + "% — الفرق عن أمس: " + UTQ.fmtSAR(st.amountToday - st.amountYesterday);
+
+  document.getElementById("rank").textContent = (st.rank||"—") + " 🔥";
+
+  const list = document.getElementById("topAmbs");
+  if(!st.topAmbs.length){
+    list.innerHTML = '<div class="notice">لا توجد بيانات اليوم.</div>';
+  }else{
+    list.innerHTML = st.topAmbs.map((a,i)=>`
+      <div class="item">
+        <div class="left">
+          <div><b>${i+1}. ${a.name}</b></div>
+          <div class="tag">تحصيل اليوم</div>
+        </div>
+        <div class="right">
+          <div class="v" style="font-size:16px">${UTQ.fmtSAR(a.amt)}</div>
+          <div class="chev">🔥</div>
+        </div>
+      </div>
+    `).join("");
+  }
+})();
+</script>
+
+</body>
+</html>

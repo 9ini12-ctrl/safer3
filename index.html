@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a84ff"/>
+  <title>UTQ | السفراء</title>
+  <link rel="stylesheet" href="assets/app.css"/>
+</head>
+<body class="safe">
+
+<div class="topbar">
+  <div class="row" style="justify-content:space-between">
+    <div class="row">
+      <div class="backbtn" aria-hidden="true">🔒</div>
+      <div>
+        <div class="title">صفحة الدخول</div>
+        <div class="tag">رقم الدخول (رمز وصول)</div>
+      </div>
+    </div>
+    <span class="pill mono" id="env">Netlify</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="stack">
+    <div class="card">
+      <h2>أدخل رمز الدخول</h2>
+      <div class="notice">
+        رقم الدخول يكون رمزًا عشوائيًا يُعطى للسفير أو مدير الفرع أو الإدارة.
+        إدارة جميع الرموز تتم من خلال صفحة الإدارة.
+      </div>
+      <div class="hr"></div>
+      <input id="code" class="mono" placeholder="مثال: AMB-83923 أو ADMIN-2026" autocomplete="off" inputmode="text"/>
+      <div style="height:10px"></div>
+      <button class="btn" id="login">دخول</button>
+      <div style="height:10px"></div>
+      <button class="btn secondary" id="demo">استخدام بيانات تجريبية (إن لم توجد)</button>
+      <div style="height:10px"></div>
+      <small class="muted">ملاحظة: بدون قاعدة بيانات، البيانات محفوظة داخل المتصفح. للمزامنة بين الأجهزة استخدم تصدير/استيراد JSON من صفحة إدارة البيانات.</small>
+    </div>
+
+    <div class="card">
+      <h2>تسجيل الخروج</h2>
+      <button class="btn danger" id="logout">تسجيل الخروج</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+  const store = UTQ.loadStore();
+  document.getElementById("demo").addEventListener("click", ()=>{
+    UTQ.saveStore(store);
+    alert("تم تجهيز البيانات التجريبية ✅");
+  });
+
+  document.getElementById("logout").addEventListener("click", ()=>{
+    UTQ.clearSession();
+    alert("تم تسجيل الخروج ✅");
+  });
+
+  document.getElementById("login").addEventListener("click", async ()=>{
+    const code = document.getElementById("code").value.trim();
+    if(!code) return alert("اكتب رمز الدخول");
+    const s = await UTQ.loadStoreAsync();
+    const hit = (s.accessCodes||[]).find(x => String(x.code).trim().toUpperCase() === code.toUpperCase());
+    if(!hit) return alert("رمز غير صحيح");
+    UTQ.setSession({role: hit.role, target_id: hit.target_id, code: hit.code, label: hit.label||"", at: Date.now()});
+    if(hit.role==="admin") window.location.href="admin.html";
+    else if(hit.role==="branch") window.location.href="branch.html";
+    else window.location.href="ambassador.html";
+  });
+</script>
+
+</body>
+</html>
